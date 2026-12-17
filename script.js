@@ -82,4 +82,64 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Lightbox interativo para ampliar páginas reais do livro
+    const lightbox = document.getElementById('page-lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-caption');
+    const lbClose = document.getElementById('lightbox-close');
+    const lbBackdrop = document.getElementById('lightbox-backdrop');
+
+    const closeLightbox = () => {
+        if (!lightbox) return;
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    };
+
+    document.querySelectorAll('.page-thumb').forEach(card => {
+        card.addEventListener('click', () => {
+            if (!lightbox || !lbImg || !lbCap) return;
+            const fullSrc = card.getAttribute('data-full') || '';
+            const caption = card.getAttribute('data-caption') || '';
+            if (!fullSrc) return;
+            lbImg.src = fullSrc;
+            lbCap.textContent = caption;
+            lightbox.classList.add('open');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lbBackdrop) lbBackdrop.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+    });
+
+    // Barra fixa discreta de conversão (aparece após o Hero e some quando #checkout está visível)
+    const stickyBar = document.getElementById('sticky-cta-bar');
+    const heroEl = document.getElementById('home');
+    if (stickyBar && heroEl) {
+        let pastHero = false;
+        let inCheckout = false;
+        const syncSticky = () => {
+            const show = pastHero && !inCheckout;
+            stickyBar.classList.toggle('visible', show);
+            stickyBar.setAttribute('aria-hidden', show ? 'false' : 'true');
+        };
+        const heroObs = new IntersectionObserver((entries) => {
+            pastHero = !entries[0].isIntersecting;
+            syncSticky();
+        }, { threshold: 0.1 });
+        heroObs.observe(heroEl);
+
+        if (checkoutSection) {
+            const chkObs = new IntersectionObserver((entries) => {
+                inCheckout = entries[0].isIntersecting;
+                syncSticky();
+            }, { threshold: 0.15 });
+            chkObs.observe(checkoutSection);
+        }
+    }
 });
